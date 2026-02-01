@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For You ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: 'Comic Sans MS', Arial, sans-serif;
+  background: linear-gradient(135deg, #ffb6c1, #ffe4e1);
+  overflow: hidden;
+  height: 100vh;
+  text-align: center;
+}
+
+/* MAIN WRAPPER */
+#container {
+  max-width: 900px;
+  margin: auto;
+  padding: 20px;
+}
+
+/* TITLE TEXT */
+h2 {
+  font-size: 36px;
+  margin-bottom: 30px;
+}
+
+/* BUTTON AREA */
+.buttons {
+  position: relative;
+  height: 260px;
+}
+
+button {
+  position: absolute;
+  border-radius: 18px;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, padding 0.25s ease, font-size 0.25s ease;
+}
+
+#yesBtn {
+  left: 10%;
+  top: 100px;
+  background: #ff1493;
+  color: white;
+  padding: 18px 36px;
+  font-size: 22px;
+}
+
+#noBtn {
+  left: 70%;
+  top: 100px;
+  background: #d3d3d3;
+  padding: 18px 36px;
+  font-size: 22px;
+}
+
+/* START OVERLAY */
+#startOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(255,182,193,0.97);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+  z-index: 999;
+}
+
+/* HEARTS */
+.heart {
+  position: fixed;
+  bottom: -20px;
+  font-size: 24px;
+  animation: floatUp 6s linear infinite;
+  opacity: 0.8;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes floatUp {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(-110vh); opacity: 0; }
+}
+
+/* CONFETTI */
+.confetti {
+  position: fixed;
+  font-size: 22px;
+  animation: confettiFall 2.5s linear forwards;
+  pointer-events: none;
+  z-index: 10;
+}
+
+@keyframes confettiFall {
+  from { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+  to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* SLIDESHOW */
+#slideshow {
+  position: relative;
+  width: 320px;
+  height: 420px;
+  margin: 30px auto;
+  z-index: 5;
+}
+
+#slideshow img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+
+#slideshow img.active {
+  opacity: 1;
+}
+
+/* FINAL MESSAGE */
+#finalMessage {
+  display: none;
+  font-size: 17px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  margin: 30px auto;
+  max-width: 800px;
+  max-height: 65vh;
+  overflow-y: auto;
+  padding: 10px 15px;
+  z-index: 5;
+}
+
+@media (max-width: 600px) {
+  h2 { font-size: 26px; }
+}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop preload="auto">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_8f1c0d5dfc.mp3" type="audio/mpeg">
+</audio>
+
+<div id="startOverlay">Tap to start ❤️</div>
+
+<div id="container">
+  <h2 id="text"></h2>
+
+  <div class="buttons" id="buttons" style="display:none;">
+    <button id="yesBtn">Obviously 💖</button>
+    <button id="noBtn">No</button>
+  </div>
+
+  <!-- SLIDESHOW -->
+  <div id="slideshow" style="display:none;">
+    <img src="love1.jpg" class="active">
+    <img src="love2.jpg">
+    <img src="love3.jpg">
+    <img src="love4.jpg">
+  </div>
+
+  <div id="finalMessage"></div>
+</div>
+
+<script>
+const textEl = document.getElementById("text");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const buttons = document.getElementById("buttons");
+const music = document.getElementById("bgMusic");
+const overlay = document.getElementById("startOverlay");
+const finalMessageEl = document.getElementById("finalMessage");
+const slideshow = document.getElementById("slideshow");
+
+const introTexts = [
+  "Alright... calm it down now. I made this for you",
+  "Let's stop fighting pls",
+  "Will you be my Valentine?"
+];
+
+const noTexts = [
+  "Calm down, you know you want to",
+  "Hold on think about it for a minute dijah",
+  "madam, take your time pls",
+  "JUST CLICK YES BRUV"
+];
+
+let introIndex = 0;
+let noClicks = 0;
+let running = false;
+let noX, noY;
+let padding = 18;
+let fontSize = 22;
+
+/* AUDIO START */
+overlay.addEventListener("click", () => {
+  music.volume = 0.35;
+  music.play();
+  overlay.remove();
+  showIntro();
+}, { once: true });
+
+function showIntro() {
+  textEl.textContent = introTexts[introIndex++];
+  if (introIndex < introTexts.length) {
+    setTimeout(showIntro, 2000);
+  } else {
+    buttons.style.display = "block";
+    noX = noBtn.offsetLeft;
+    noY = noBtn.offsetTop;
+  }
+}
+
+noBtn.addEventListener("click", () => {
+  textEl.textContent = noTexts[noClicks % noTexts.length];
+  noClicks++;
+  yesBtn.style.transform = `scale(${1 + noClicks * 0.2})`;
+
+  if (fontSize > 8) {
+    padding -= 2;
+    fontSize -= 2;
+    noBtn.style.padding = `${padding}px ${padding * 2}px`;
+    noBtn.style.fontSize = `${fontSize}px`;
+  }
+
+  if (noClicks >= 4) running = true;
+  if (fontSize <= 8) noBtn.style.display = "none";
+});
+
+document.addEventListener("mousemove", (e) => {
+  if (!running || noBtn.style.display === "none") return;
+  const rect = noBtn.getBoundingClientRect();
+  const dx = rect.left + rect.width / 2 - e.clientX;
+  const dy = rect.top + rect.height / 2 - e.clientY;
+  const dist = Math.hypot(dx, dy);
+  if (dist > 140) return;
+  noX += (dx / dist) * 12;
+  noY += (dy / dist) * 12;
+  noBtn.style.left = noX + "px";
+  noBtn.style.top = noY + "px";
+});
+
+/* YES CLICK */
+yesBtn.addEventListener("click", () => {
+  textEl.innerHTML = "LOVE YOUUU ❤️❤️❤️";
+  textEl.style.fontSize = "48px";
+  buttons.style.display = "none";
+  slideshow.style.display = "block";
+  launchConfetti();
+  startSlideshow();
+  setTimeout(showFinalMessage, 9000);
+});
+
+/* SLIDESHOW */
+function startSlideshow() {
+  const slides = document.querySelectorAll("#slideshow img");
+  let index = 0;
+  setInterval(() => {
+    slides[index].classList.remove("active");
+    index = (index + 1) % slides.length;
+    slides[index].classList.add("active");
+  }, 3000);
+}
+
+/* FINAL MESSAGE */
+function showFinalMessage() {
+  finalMessageEl.style.display = "block";
+  document.body.style.overflow = "auto";
+  typeText(finalMessageEl, finalText, 60);
+}
+
+const finalText =
+`To my gorgeous woman
+
+This has taken me a good 6 hours to make, so I hope you liked it.
+Definitely a first for me and the most creative way to end a fight.
+
+Anyway, it’s nearly been a year since I officially asked you out and more than a year since I met you and although you could drive me insane a lot, you’re definitely my only favourite headache and I know I’m right exactly where I want to be.
+
+I might end up going to a mental asylum one day but I know it will be worth it.
+
+Your gorgeous, cute, sexy and hot, your fit and pretty.
+My god, what a woman you are.
+
+No matter how many scraps we have, no matter how many blocks it takes, I will marry you and I love you the most.
+
+You’re my best friend.
+Call me. ❤️`;
+
+function typeText(el, text, speed) {
+  let i = 0;
+  el.textContent = "";
+  function type() {
+    if (i < text.length) {
+      el.textContent += text.charAt(i++);
+      setTimeout(type, speed);
+    }
+  }
+  type();
+}
+
+function launchConfetti() {
+  const emojis = ["❤️","💖","✨","💕"];
+  for (let i = 0; i < 80; i++) {
+    const c = document.createElement("div");
+    c.className = "confetti";
+    c.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    c.style.left = Math.random() * 100 + "vw";
+    document.body.appendChild(c);
+    setTimeout(() => c.remove(), 3000);
+  }
+}
+
+setInterval(() => {
+  const h = document.createElement("div");
+  h.className = "heart";
+  h.textContent = "❤️";
+  h.style.left = Math.random() * 100 + "vw";
+  document.body.appendChild(h);
+  setTimeout(() => h.remove(), 8000);
+}, 600);
+</script>
+
+</body>
+</html>
